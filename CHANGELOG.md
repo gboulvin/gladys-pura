@@ -12,6 +12,17 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Pura integration, created from the Gladys JavaScript template.
+- Pura diffusers (Home, Plus, Mini, Luxe) found from the Pura cloud account: diffusion on/off, intensity (0-10), night light and its brightness, refill level of each vial.
+- Scene trigger _Refill low_, scene actions _Set the diffusion intensity_, _Stop a diffuser_ and _Control the night light_, and the _Pura diffusers_ dashboard widget.
+- Sign-in to Pura (AWS Cognito SRP) without extra dependency; descriptions and texts in English, French, German and Spanish.
+- Cover image drawn for the integration.
+
+### Changed
+
+- `@gladysassistant/integration-sdk` checked: already at the latest version (0.16.1).
+
+### Removed
+
+- The demo devices, weather provider, scene examples and widget of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-pura/commits/main
