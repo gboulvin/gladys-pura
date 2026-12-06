@@ -1,6 +1,6 @@
 # Pura
 
-Pura-Integration für Gladys Assistant.
+Pura-Duftdiffusoren: Intensität, Nachtlicht und Füllstand steuern
 
 ## Installation
 
@@ -10,12 +10,29 @@ Pura-Integration für Gladys Assistant.
 
 ## Konfiguration
 
-Öffnen Sie den Reiter **Konfiguration** der Integration und füllen Sie die angeforderten Felder aus. Jedes Feld wird direkt auf dem Bildschirm erklärt. Speichern Sie: Die Integration verbindet sich und zeigt ihren Status an.
+Pura-Diffusoren haben keine lokale API: Gladys erreicht sie über die **Pura-Cloud**, mit dem Konto der Pura-App.
 
-## Verwendung
+1. Öffnen Sie den Tab **Konfiguration** und geben Sie **E-Mail** und **Passwort** Ihres Pura-Kontos ein. Sie bleiben in Gladys und werden nur an Pura gesendet.
+2. Optional: **Schwelle für niedrigen Füllstand (%)**, bei der der Auslöser _Füllstand niedrig_ startet (Standard 15).
+3. Speichern: Der Status zeigt, ob Pura die Anmeldung akzeptiert hat. Öffnen Sie dann den Tab **Erkennung** und fügen Sie Ihre Diffusoren hinzu.
 
-Die von der Integration gefundenen Geräte erscheinen in Gladys. Sie können sie zu Ihren Dashboards hinzufügen und in Ihren Szenen verwenden.
+## Nutzung
+
+Jeder Diffusor (Home, Plus, Mini, Luxe) wird zu einem Gerät mit:
+
+- **Diffusion**: An startet das erste eingesetzte Flakon, Aus stoppt alles;
+- **Intensität** (0 bis 10): 0 stoppt, 1 bis 10 stellt das laufende Flakon ein;
+- **Nachtlicht** und dessen **Helligkeit** (Modelle mit Nachtlicht);
+- **Füllstand** jedes eingesetzten Flakons in %.
+
+Die Werte werden jede Minute aktualisiert. Pura-Car-Diffusoren arbeiten nur über Bluetooth und werden nicht unterstützt.
+
+## Szenen und Dashboards
+
+- **Auslöser** _Füllstand niedrig_: startet einmal, wenn ein Flakon die Schwelle erreicht. Filter nach Diffusor; Variablen: Name, Fach, Duft, Rest in %.
+- **Aktionen** _Diffusionsintensität einstellen_ (0 = aus, 1 bis 10), _Diffusor stoppen_ und _Nachtlicht steuern_ (an/aus, optionale Helligkeit 1 bis 10). Jede liefert `success`: false, wenn Flakon oder Nachtlicht fehlen.
+- **Widget** _Pura-Diffusoren_: Zustand jedes Diffusors, Live-Kacheln für Intensität und Füllstand und eine Taste **Alles stoppen**.
 
 ## Hilfe
 
-Eine Frage oder ein Problem? Fragen Sie im [Forum der Gladys-Community](https://community.gladysassistant.com) oder eröffnen Sie ein Issue im [GitHub-Repository](https://github.com/gboulvin/gladys-pura/issues).
+Eine Frage oder ein Problem? Fragen Sie im [Gladys-Community-Forum](https://community.gladysassistant.com) oder eröffnen Sie ein Issue im [GitHub-Repository](https://github.com/gboulvin/gladys-pura/issues).

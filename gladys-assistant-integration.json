@@ -4,176 +4,370 @@
   "name": "Pura",
   "description": {
     "en": "Pura connected fragrance diffusers: intensity, night light, refill level",
-    "fr": "Intégration Pura pour Gladys Assistant.",
-    "de": "Pura-Integration für Gladys Assistant.",
-    "es": "Integración de Pura para Gladys Assistant."
+    "fr": "Diffuseurs de parfum Pura : intensité, veilleuse et niveau de recharge",
+    "de": "Pura-Duftdiffusoren: Intensität, Nachtlicht und Füllstand steuern",
+    "es": "Difusores de aroma Pura: intensidad, luz nocturna y nivel de recarga"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-pura:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-pura/main/cover.png",
   "categories": ["appliances"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "Sign in with the account of the Pura app. Pura diffusers are reached through the Pura cloud.",
+        "fr": "Connectez-vous avec le compte de l'application Pura. Les diffuseurs sont joints via le cloud Pura.",
+        "de": "Mit dem Konto der Pura-App anmelden. Die Diffusoren werden über die Pura-Cloud erreicht.",
+        "es": "Inicie sesión con la cuenta de la app Pura. Los difusores se controlan a través de la nube de Pura."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "string",
+      "label": {
+        "en": "E-mail",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
+      "description": {
+        "en": "E-mail address of your Pura account.",
+        "fr": "Adresse e-mail de votre compte Pura.",
+        "de": "E-Mail-Adresse Ihres Pura-Kontos.",
+        "es": "Correo electrónico de su cuenta Pura."
+      },
+      "placeholder": {
+        "en": "e.g. name@example.com",
+        "fr": "ex. nom@exemple.fr",
+        "de": "z. B. name@beispiel.de",
+        "es": "p. ej. nombre@ejemplo.es"
+      },
+      "required": true
+    },
+    {
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
+      },
+      "description": {
+        "en": "Password of your Pura account. It stays in Gladys and is only sent to Pura.",
+        "fr": "Mot de passe de votre compte Pura. Il reste dans Gladys et n'est envoyé qu'à Pura.",
+        "de": "Passwort Ihres Pura-Kontos. Es bleibt in Gladys und wird nur an Pura gesendet.",
+        "es": "Contraseña de su cuenta Pura. Se queda en Gladys y solo se envía a Pura."
+      },
+      "required": true
+    },
+    {
+      "key": "low_refill_threshold",
+      "type": "number",
+      "label": {
+        "en": "Low refill threshold (%)",
+        "fr": "Seuil de recharge faible (%)",
+        "de": "Schwelle für niedrigen Füllstand (%)",
+        "es": "Umbral de recarga baja (%)"
+      },
+      "description": {
+        "en": "The “Refill low” trigger fires when a vial falls to this level.",
+        "fr": "Le déclencheur « Recharge faible » part quand un flacon atteint ce niveau.",
+        "de": "Der Auslöser „Füllstand niedrig“ startet, wenn ein Flakon diesen Stand erreicht.",
+        "es": "El disparador «Recarga baja» se activa cuando un frasco llega a este nivel."
+      },
+      "required": false,
+      "default": 15,
+      "min": 1,
       "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
-      },
-      "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
-    }
-  ],
-  "actions": [
-    {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "refill_low",
+      "label": {
+        "en": "Refill low",
+        "fr": "Recharge faible",
+        "de": "Füllstand niedrig",
+        "es": "Recarga baja"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A fragrance vial just fell to the low refill threshold.",
+        "fr": "Un flacon de parfum vient d'atteindre le seuil de recharge faible.",
+        "de": "Ein Duftflakon hat den niedrigen Füllstand erreicht.",
+        "es": "Un frasco de aroma acaba de llegar al umbral de recarga baja."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Diffuser",
+            "fr": "Diffuseur",
+            "de": "Diffusor",
+            "es": "Difusor"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "device_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Diffuser name",
+            "fr": "Nom du diffuseur",
+            "de": "Name des Diffusors",
+            "es": "Nombre del difusor"
+          }
+        },
+        {
+          "key": "bay",
+          "type": "number",
+          "label": {
+            "en": "Slot",
+            "fr": "Emplacement",
+            "de": "Fach",
+            "es": "Ranura"
+          }
+        },
+        {
+          "key": "fragrance",
+          "type": "string",
+          "label": {
+            "en": "Fragrance",
+            "fr": "Parfum",
+            "de": "Duft",
+            "es": "Aroma"
+          }
+        },
+        {
+          "key": "remaining",
+          "type": "number",
+          "label": {
+            "en": "Remaining (%)",
+            "fr": "Reste (%)",
+            "de": "Rest (%)",
+            "es": "Restante (%)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "set_intensity",
+      "label": {
+        "en": "Set the diffusion intensity",
+        "fr": "Régler l'intensité de diffusion",
+        "de": "Diffusionsintensität einstellen",
+        "es": "Ajustar la intensidad de difusión"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Starts a diffuser at an intensity from 1 to 10, or stops it with 0.",
+        "fr": "Lance un diffuseur à une intensité de 1 à 10, ou l'arrête avec 0.",
+        "de": "Startet einen Diffusor mit Intensität 1 bis 10, bei 0 wird er gestoppt.",
+        "es": "Enciende un difusor con intensidad de 1 a 10, o lo apaga con 0."
+      },
+      "timeout_seconds": 20,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Diffuser",
+            "fr": "Diffuseur",
+            "de": "Diffusor",
+            "es": "Difusor"
+          },
+          "required": true
+        },
+        {
+          "key": "intensity",
+          "type": "number",
+          "label": {
+            "en": "Intensity (0 = stop)",
+            "fr": "Intensité (0 = arrêt)",
+            "de": "Intensität (0 = aus)",
+            "es": "Intensidad (0 = apagar)"
+          },
+          "required": true,
+          "default": 5,
+          "min": 0,
+          "max": 10
+        }
+      ],
+      "outputs": [
+        {
+          "key": "success",
+          "type": "boolean",
+          "label": {
+            "en": "Done",
+            "fr": "Effectué",
+            "de": "Erledigt",
+            "es": "Hecho"
+          }
+        }
+      ]
+    },
+    {
+      "key": "stop_diffusion",
+      "label": {
+        "en": "Stop a diffuser",
+        "fr": "Arrêter un diffuseur",
+        "de": "Diffusor stoppen",
+        "es": "Detener un difusor"
+      },
+      "description": {
+        "en": "Stops the diffusion of a Pura diffuser.",
+        "fr": "Arrête la diffusion d'un diffuseur Pura.",
+        "de": "Stoppt die Diffusion eines Pura-Diffusors.",
+        "es": "Detiene la difusión de un difusor Pura."
+      },
+      "timeout_seconds": 20,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Diffuser",
+            "fr": "Diffuseur",
+            "de": "Diffusor",
+            "es": "Difusor"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "success",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Done",
+            "fr": "Effectué",
+            "de": "Erledigt",
+            "es": "Hecho"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_nightlight",
+      "label": {
+        "en": "Control the night light",
+        "fr": "Piloter la veilleuse",
+        "de": "Nachtlicht steuern",
+        "es": "Controlar la luz nocturna"
+      },
+      "description": {
+        "en": "Turns the night light of a diffuser on or off, with an optional brightness.",
+        "fr": "Allume ou éteint la veilleuse d'un diffuseur, avec une luminosité facultative.",
+        "de": "Schaltet das Nachtlicht eines Diffusors ein oder aus, optional mit Helligkeit.",
+        "es": "Enciende o apaga la luz nocturna de un difusor, con brillo opcional."
+      },
+      "timeout_seconds": 20,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Diffuser",
+            "fr": "Diffuseur",
+            "de": "Diffusor",
+            "es": "Difusor"
+          },
+          "required": true
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "State",
+            "fr": "État",
+            "de": "Zustand",
+            "es": "Estado"
+          },
+          "required": true,
+          "default": "on",
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Allumée",
+                "de": "An",
+                "es": "Encendida"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Éteinte",
+                "de": "Aus",
+                "es": "Apagada"
+              }
+            }
+          ]
+        },
+        {
+          "key": "brightness",
+          "type": "number",
+          "label": {
+            "en": "Brightness (1-10)",
+            "fr": "Luminosité (1-10)",
+            "de": "Helligkeit (1-10)",
+            "es": "Brillo (1-10)"
+          },
+          "required": false,
+          "min": 1,
+          "max": 10
+        }
+      ],
+      "outputs": [
+        {
+          "key": "success",
+          "type": "boolean",
+          "label": {
+            "en": "Done",
+            "fr": "Effectué",
+            "de": "Erledigt",
+            "es": "Hecho"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "diffusers",
+      "label": {
+        "en": "Pura diffusers",
+        "fr": "Diffuseurs Pura",
+        "de": "Pura-Diffusoren",
+        "es": "Difusores Pura"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "State, intensity and refill level of your diffusers, with a stop button.",
+        "fr": "État, intensité et niveau de vos diffuseurs, avec un bouton d'arrêt.",
+        "de": "Zustand, Intensität und Füllstand Ihrer Diffusoren mit Stopp-Taste.",
+        "es": "Estado, intensidad y nivel de sus difusores, con botón de parada."
+      },
+      "icon": "wind",
+      "action_timeout_seconds": 20
     }
   ]
 }

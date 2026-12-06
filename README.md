@@ -2,11 +2,11 @@
 
 Pura connected fragrance diffusers: intensity, night light, refill level
 
-_Intégration Pura pour Gladys Assistant._
+_Diffuseurs de parfum Pura pour Gladys Assistant._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
-> Status: in development. Follow the progress in the [issues](https://github.com/gboulvin/gladys-pura/issues).
+> Status: first version (cloud, unverified against a live Pura account). Follow the progress in the [issues](https://github.com/gboulvin/gladys-pura/issues).
 
 ## Install
 

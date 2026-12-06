@@ -1,41 +1,41 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
-//
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
-//
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// Scene actions (manifest `scene_actions`), keyed by the manifest `key` and
+// registered by index.js with `gladys.onSceneAction`. Fields arrive resolved;
+// the returned object holds the declared scalar `outputs`. Throwing fails this
+// action only. The `refill_low` TRIGGER is fired from the poll, never from an
+// action (it would loop through the integration).
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { applyIntensity, applyNightlight } from './devices/index.js';
 
 const logger = createLogger({ name: 'scenes' });
 
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async set_intensity(gladys, { fields, client }) {
+    logger.info(`Scene action set_intensity <- ${fields.device} = ${fields.intensity}`);
+    const intensity = Number(fields.intensity);
+    if (!Number.isFinite(intensity) || intensity < 0 || intensity > 10) {
+      throw new Error('The intensity must be between 0 (stop) and 10');
+    }
+    return { success: await applyIntensity(gladys, client, fields.device, intensity) };
+  },
+
+  async stop_diffusion(gladys, { fields, client }) {
+    logger.info(`Scene action stop_diffusion <- ${fields.device}`);
+    return { success: await applyIntensity(gladys, client, fields.device, 0) };
+  },
+
+  async set_nightlight(gladys, { fields, client }) {
+    logger.info(`Scene action set_nightlight <- ${fields.device}`);
+    const settings = { active: fields.state !== 'off' };
+    if (fields.brightness !== undefined && fields.brightness !== null && fields.brightness !== '') {
+      const brightness = Number(fields.brightness);
+      if (!Number.isFinite(brightness) || brightness < 1 || brightness > 10) {
+        throw new Error('The brightness must be between 1 and 10');
+      }
+      settings.brightness = Math.round(brightness);
+    }
+    return { success: await applyNightlight(gladys, client, fields.device, settings) };
   },
 };
